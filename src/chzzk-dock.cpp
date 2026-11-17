@@ -13,6 +13,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QResizeEvent>
+#include <QScrollArea>
 #include <QSignalBlocker>
 #include <QStyle>
 #include <QTimer>
@@ -139,7 +140,22 @@ void ChzzkDock::connectUi()
 void ChzzkDock::buildUi()
 {
 	setMinimumWidth(300);
-	auto *root = new QVBoxLayout(this);
+	setMinimumHeight(0);
+	auto *outer = new QVBoxLayout(this);
+	outer->setContentsMargins(0, 0, 0, 0);
+	outer->setSpacing(0);
+
+	auto *scrollArea = new QScrollArea(this);
+	scrollArea->setWidgetResizable(true);
+	scrollArea->setFrameShape(QFrame::NoFrame);
+	scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+	scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+	scrollArea->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+	scrollArea->setMinimumHeight(0);
+
+	auto *content = new QWidget(scrollArea);
+	content->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+	auto *root = new QVBoxLayout(content);
 	root->setContentsMargins(12, 12, 12, 12);
 	root->setSpacing(10);
 
@@ -243,6 +259,9 @@ void ChzzkDock::buildUi()
 	actionLayout_->addWidget(refreshButton_);
 	actionLayout_->addWidget(applyButton_);
 	root->addLayout(actionLayout_);
+
+	scrollArea->setWidget(content);
+	outer->addWidget(scrollArea);
 
 	categoryTimer_ = new QTimer(this);
 	categoryTimer_->setSingleShot(true);
