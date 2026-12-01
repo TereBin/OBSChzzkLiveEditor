@@ -22,6 +22,11 @@ int main(int argc, char **argv)
 	BroadcastSettings expected{QStringLiteral("새 제목"), {}, {}, {}, {QStringLiteral("b")}};
 	BroadcastSettings actual{QStringLiteral("새 제목"), {}, QStringLiteral("old"), {}, {QStringLiteral("b")}};
 	assert(SettingsUtils::settingsMatch(current, expected, false, actual));
+	BroadcastSettings categoryOnly = current;
+	categoryOnly.categoryId = QStringLiteral("new");
+	assert(SettingsUtils::settingsDiffer(current, categoryOnly, false));
+	assert(!SettingsUtils::settingsDiffer(current, current, false));
+	assert(SettingsUtils::settingsDiffer(current, current, true));
 	assert(friendlyNetworkError(QNetworkReply::TimeoutError, 0, {}, {}).contains(QStringLiteral("초과")));
 	assert(friendlyNetworkError(QNetworkReply::UnknownNetworkError, 429, {}, {})
 		       .contains(QStringLiteral("너무 많")));

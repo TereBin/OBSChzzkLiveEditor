@@ -46,6 +46,12 @@ QString effectiveCategoryId(const BroadcastSettings &current, const BroadcastSet
 	return edited.categoryId.isEmpty() ? current.categoryId : edited.categoryId;
 }
 
+bool settingsDiffer(const BroadcastSettings &current, const BroadcastSettings &edited, bool removeCategory)
+{
+	return edited.title != current.title || effectiveCategoryId(current, edited, removeCategory) != current.categoryId ||
+	       !sameTags(edited.tags, current.tags);
+}
+
 bool settingsMatch(const BroadcastSettings &current, const BroadcastSettings &expected, bool removeCategory,
 		   const BroadcastSettings &actual)
 {

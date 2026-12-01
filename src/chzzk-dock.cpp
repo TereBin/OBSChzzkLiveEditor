@@ -8,6 +8,8 @@
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QInputMethodEvent>
+#include <QKeyEvent>
+#include <QKeySequence>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
@@ -33,6 +35,21 @@ QString localeText(const char *key)
 }
 
 } // namespace
+
+bool EditorLineEdit::event(QEvent *event)
+{
+	if (event->type() == QEvent::ShortcutOverride) {
+		auto *keyEvent = static_cast<QKeyEvent *>(event);
+		if (keyEvent->matches(QKeySequence::SelectAll) || keyEvent->matches(QKeySequence::Cut) ||
+		    keyEvent->matches(QKeySequence::Copy) || keyEvent->matches(QKeySequence::Paste) ||
+		    keyEvent->matches(QKeySequence::Undo) || keyEvent->matches(QKeySequence::Redo)) {
+			event->accept();
+			return true;
+		}
+	}
+
+	return QLineEdit::event(event);
+}
 
 void CategoryLineEdit::inputMethodEvent(QInputMethodEvent *event)
 {
@@ -132,6 +149,7 @@ void ChzzkDock::connectUi()
 		selectedCategoryId_ = categoryCombo_->itemData(index, kCategoryIdRole).toString();
 		removeCategory_ = false;
 		updateChangeSummary();
+		updateControls();
 	});
 	connect(titleEdit_, &QLineEdit::textChanged, this, &ChzzkDock::updateInputStatus);
 	connect(tagsEdit_, &QLineEdit::textChanged, this, &ChzzkDock::updateInputStatus);
@@ -204,7 +222,7 @@ void ChzzkDock::buildUi()
 	formLayout_ = new QFormLayout();
 	formLayout_->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
 	auto *titleRow = new QHBoxLayout();
-	titleEdit_ = new QLineEdit(this);
+	titleEdit_ = new EditorLineEdit(this);
 	titleEdit_->setPlaceholderText(localeText("Placeholder.Title"));
 	titleCountLabel_ = new QLabel(QStringLiteral("0자"), this);
 	titleCountLabel_->setMinimumWidth(36);
@@ -233,7 +251,7 @@ void ChzzkDock::buildUi()
 	auto *tagsColumn = new QVBoxLayout();
 	tagsColumn->setContentsMargins(0, 0, 0, 0);
 	tagsColumn->setSpacing(2);
-	tagsEdit_ = new QLineEdit(this);
+	tagsEdit_ = new EditorLineEdit(this);
 	tagsEdit_->setPlaceholderText(localeText("Placeholder.Tags"));
 	tagsValidationLabel_ = new QLabel(localeText("Validation.NoTags"), this);
 	tagsColumn->addWidget(tagsEdit_);
@@ -333,6 +351,7 @@ void ChzzkDock::resetCategorySelection(bool removeCategory)
 	selectedCategoryType_.clear();
 	removeCategory_ = removeCategory;
 	updateChangeSummary();
+	updateControls();
 }
 
 void ChzzkDock::showSettings(const BroadcastSettings &settings, bool afterApply)
@@ -491,7 +510,7 @@ bool ChzzkDock::hasUnsavedChanges() const
 		return false;
 	bool validTags = false;
 	const BroadcastSettings edited = editedSettings(validTags);
-	return validTags && !changeSummary(edited, removeCategory_, false).isEmpty();
+	return validTags && SettingsUtils::settingsDiffer(currentSettings_, edited, removeCategory_);
 }
 
 bool ChzzkDock::confirmDiscardChanges(const QString &action)

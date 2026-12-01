@@ -15,11 +15,21 @@ class QTimer;
 class QResizeEvent;
 class QCloseEvent;
 
-class CategoryLineEdit final : public QLineEdit {
+class EditorLineEdit : public QLineEdit {
 	Q_OBJECT
 
 public:
-	explicit CategoryLineEdit(QWidget *parent = nullptr) : QLineEdit(parent) {}
+	explicit EditorLineEdit(QWidget *parent = nullptr) : QLineEdit(parent) {}
+
+protected:
+	bool event(QEvent *event) override;
+};
+
+class CategoryLineEdit final : public EditorLineEdit {
+	Q_OBJECT
+
+public:
+	explicit CategoryLineEdit(QWidget *parent = nullptr) : EditorLineEdit(parent) {}
 	bool isComposing() const { return composing_; }
 
 signals:
@@ -95,11 +105,11 @@ private:
 	QPushButton *loginButton_ = nullptr;
 	QPushButton *logoutButton_ = nullptr;
 	QPushButton *diagnosticsButton_ = nullptr;
-	QLineEdit *titleEdit_ = nullptr;
+	EditorLineEdit *titleEdit_ = nullptr;
 	QComboBox *categoryCombo_ = nullptr;
 	CategoryLineEdit *categoryEdit_ = nullptr;
 	QPushButton *clearCategoryButton_ = nullptr;
-	QLineEdit *tagsEdit_ = nullptr;
+	EditorLineEdit *tagsEdit_ = nullptr;
 	QPushButton *refreshButton_ = nullptr;
 	QPushButton *applyButton_ = nullptr;
 	QTimer *categoryTimer_ = nullptr;
